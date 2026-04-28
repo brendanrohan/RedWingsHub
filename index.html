@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Detroit Red Wings — Team Hub</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --wings-red: #CE1126;
+    --wings-light: #e84560;
+    --wings-dim: #7a1020;
+    --black: #000000;
+    --dark: #0a0a0a;
+    --surface: #111111;
+    --border: #1a1a1a;
+    --text: #c8cdd1;
+    --text-dim: #555;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--black);
+    color: var(--text);
+    font-family: 'IBM Plex Sans', sans-serif;
+    font-weight: 300;
+    line-height: 1.6;
+    min-height: 100vh;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background: repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0,0,0,0.08) 2px, rgba(0,0,0,0.08) 4px);
+    pointer-events: none;
+    z-index: 1000;
+  }
+
+  header {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: rgba(0,0,0,0.92);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--wings-red);
+    padding: 0 2rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 56px;
+  }
+
+  .header-logo { font-family: 'Bebas Neue', sans-serif; font-size: 1.4rem; letter-spacing: 0.12em; color: #fff; }
+  .header-logo span { color: var(--wings-red); }
+  .header-meta { font-family: 'IBM Plex Mono', monospace; font-size: 0.65rem; color: var(--text-dim); letter-spacing: 0.08em; text-transform: uppercase; }
+
+  .hero { padding: 5rem 2rem 3rem; max-width: 1100px; margin: 0 auto; }
+  .hero-eyebrow { font-family: 'IBM Plex Mono', monospace; font-size: 0.7rem; letter-spacing: 0.25em; text-transform: uppercase; color: var(--wings-red); margin-bottom: 1rem; }
+  .hero-title { font-family: 'Bebas Neue', sans-serif; font-size: clamp(4rem, 10vw, 9rem); line-height: 0.9; color: #fff; letter-spacing: 0.03em; margin-bottom: 1.5rem; }
+  .hero-title .accent { color: var(--wings-red); }
+  .hero-rule { width: 4rem; height: 2px; background: var(--wings-red); margin-bottom: 1.5rem; }
+  .hero-sub { font-size: 0.85rem; color: var(--text-dim); font-family: 'IBM Plex Mono', monospace; letter-spacing: 0.05em; }
+
+  /* TAB NAV */
+  .tab-nav { display: flex; max-width: 1100px; margin: 0 auto; padding: 0 2rem; border-bottom: 1px solid var(--border); }
+  .tab-btn { font-family: 'Bebas Neue', sans-serif; font-size: 1rem; letter-spacing: 0.12em; color: var(--text-dim); background: none; border: none; border-bottom: 2px solid transparent; padding: 0.85rem 1.5rem 0.75rem; cursor: pointer; transition: color 0.15s, border-color 0.15s; margin-bottom: -1px; }
+  .tab-btn:hover { color: var(--wings-light); }
+  .tab-btn.active { color: #fff; border-bottom-color: var(--wings-red); }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+
+  /* SHARED SECTION */
+  .section-wrap { max-width: 1100px; margin: 0 auto; padding: 0 2rem 4rem; }
+  .section-eyebrow { font-family: 'IBM Plex Mono', monospace; font-size: 0.7rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--wings-red); padding: 2rem 0 1rem; }
+
+  /* DRAFT */
+  .gm-section { max-width: 1100px; margin: 0 auto; padding: 0 2rem 4rem; }
+  .gm-header { display: flex; align-items: baseline; gap: 1.5rem; margin-bottom: 2rem; padding-bottom: 0.75rem; border-bottom: 1px solid var(--border); }
+  .gm-name { font-family: 'Bebas Neue', sans-serif; font-size: 2rem; letter-spacing: 0.08em; color: #fff; }
+  .gm-years { font-family: 'IBM Plex Mono', monospace; font-size: 0.65rem; color: var(--text-dim); letter-spacing: 0.1em; text-transform: uppercase; }
+
+  .draft-year { margin-bottom: 2.5rem; }
+  .year-label { font-family: 'Bebas Neue', sans-serif; font-size: 1.1rem; letter-spacing: 0.15em; color: var(--wings-light); margin-bottom: 0.75rem; display: flex; align-items: center; gap: 0.75rem; }
+  .year-label::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+
+  .picks-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 0.5rem; }
+  .pick { display: grid; grid-template-columns: 3.5rem 2rem 1fr; align-items: center; gap: 0.5rem; padding: 0.55rem 0.75rem; background: var(--surface); border: 1px solid var(--border); border-left: 2px solid transparent; transition: border-color 0.15s, background 0.15s; cursor: default; }
+  .pick:hover { background: #161616; border-left-color: var(--wings-red); }
+  .pick-rd { font-family: 'IBM Plex Mono', monospace; font-size: 0.6rem; color: var(--text-dim); letter-spacing: 0.05em; text-transform: uppercase; white-space: nowrap; }
+  .pick-num { font-family: 'IBM Plex Mono', monospace; font-size: 0.65rem; color: var(--wings-red); text-align: right; }
+  .pick-info { display: flex; flex-direction: column; min-width: 0; }
+  .pick-name { font-size: 0.82rem; font-weight: 600; color: #e8ecef; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .pick-detail { font-family: 'IBM Plex Mono', monospace; font-size: 0.6rem; color: var(--text-dim); }
+  .pos-badge { display: inline-block; font-size: 0.55rem; font-family: 'IBM Plex Mono', monospace; font-weight: 500; letter-spacing: 0.05em; padding: 0 4px; background: rgba(206,17,38,0.12); color: var(--wings-light); border: 1px solid rgba(206,17,38,0.25); margin-right: 4px; vertical-align: middle; }
+
+  .section-divider { max-width: 1100px; margin: 0 auto 3rem; padding: 0 2rem; }
+  .section-divider hr { border: none; border-top: 1px solid #1e1e1e; }
+
+  /* DEPTH CHART */
+  .depth-group { margin-bottom: 3rem; }
+  .depth-group-header { font-family: 'Bebas Neue', sans-serif; font-size: 2rem; letter-spacing: 0.08em; color: #fff; padding-bottom: 0.75rem; border-bottom: 1px solid var(--border); margin-bottom: 1.5rem; }
+  .depth-position { margin-bottom: 1.5rem; }
+  .depth-pos-label { font-family: 'Bebas Neue', sans-serif; font-size: 1.1rem; letter-spacing: 0.15em; color: var(--wings-light); margin-bottom: 0.6rem; display: flex; align-items: center; gap: 0.75rem; }
+  .depth-pos-label::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+  .depth-rows { display: flex; flex-direction: column; gap: 0.35rem; }
+  .depth-row { display: grid; grid-template-columns: 7.5rem 1fr auto; align-items: center; gap: 0.75rem; padding: 0.5rem 0.75rem; background: var(--surface); border: 1px solid var(--border); border-left: 2px solid transparent; transition: border-color 0.15s, background 0.15s; }
+  .depth-row:hover { background: #161616; border-left-color: var(--wings-red); }
+  .depth-row.starter { border-left-color: var(--wings-red); }
+  .depth-row.reserve { border-left-color: #2a2a2a; }
+  .depth-row.bubble  { border-left-color: #1a1a1a; opacity: 0.7; }
+  .depth-slot { font-family: 'IBM Plex Mono', monospace; font-size: 0.6rem; letter-spacing: 0.06em; text-transform: uppercase; }
+  .depth-slot.s-starter { color: var(--wings-light); }
+  .depth-slot.s-reserve { color: var(--text-dim); }
+  .depth-slot.s-bubble  { color: #3a3a3a; }
+  .depth-name { font-size: 0.82rem; font-weight: 600; color: #e8ecef; }
+  .depth-row.reserve .depth-name { color: var(--text); }
+  .depth-row.bubble  .depth-name { color: var(--text-dim); }
+  .depth-tag { font-family: 'IBM Plex Mono', monospace; font-size: 0.55rem; padding: 2px 6px; border: 1px solid rgba(206,17,38,0.25); color: var(--text-dim); text-transform: uppercase; letter-spacing: 0.06em; }
+
+  /* CONTRACTS */
+  .contract-category { margin-bottom: 3rem; }
+  .contract-cat-header { font-family: 'Bebas Neue', sans-serif; font-size: 2rem; letter-spacing: 0.08em; color: #fff; padding-bottom: 0.75rem; border-bottom: 1px solid var(--border); margin-bottom: 1.5rem; }
+  .contract-year-group { margin-bottom: 1.75rem; }
+  .contract-year-label { font-family: 'Bebas Neue', sans-serif; font-size: 1.1rem; letter-spacing: 0.15em; color: var(--wings-light); margin-bottom: 0.6rem; display: flex; align-items: center; gap: 0.75rem; }
+  .contract-year-label::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+  .contract-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 0.4rem; }
+  .contract-card { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; padding: 0.5rem 0.75rem; background: var(--surface); border: 1px solid var(--border); border-left: 2px solid var(--wings-red); transition: background 0.15s; }
+  .contract-card:hover { background: #161616; }
+  .contract-player { font-size: 0.82rem; font-weight: 600; color: #e8ecef; }
+  .contract-tags { display: flex; gap: 4px; flex-wrap: wrap; justify-content: flex-end; }
+  .contract-note { font-family: 'IBM Plex Mono', monospace; font-size: 0.55rem; padding: 2px 5px; border: 1px solid rgba(232,69,96,0.25); color: var(--text-dim); text-transform: uppercase; letter-spacing: 0.05em; white-space: nowrap; }
+  .contract-note.cap-hit { border-color: rgba(206,17,38,0.5); color: var(--wings-light); }
+
+  footer { border-top: 1px solid var(--border); padding: 2rem; text-align: center; font-family: 'IBM Plex Mono', monospace; font-size: 0.6rem; color: var(--text-dim); letter-spacing: 0.1em; text-transform: uppercase; }
+  footer span { color: var(--wings-red); }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-logo">Detroit <span>Red Wings</span></div>
+  <div class="header-meta">Red Wings · Team Hub</div>
+</header>
+
+<div class="hero">
+  <div class="hero-eyebrow">Detroit Red Wings · NHL Team Hub</div>
+  <h1 class="hero-title">WINGS<br><span class="accent">HQ</span></h1>
+  <div class="hero-rule"></div>
+  <div class="hero-sub">Draft History · Contracts · Depth Chart</div>
+</div>
+
+<nav class="tab-nav">
+  <button class="tab-btn active" onclick="switchTab('draft')">Draft History</button>
+  <button class="tab-btn" onclick="switchTab('contracts')">Contracts</button>
+  <button class="tab-btn" onclick="switchTab('depth')">Depth Chart</button>
+</nav>
+
+<!-- ══════════ DRAFT HISTORY TAB ══════════ -->
+<div id="tab-draft" class="tab-panel active">
+
+<div class="gm-section">
+  <div style="padding: 2rem 0 1rem;"><div class="section-eyebrow" style="padding:0;">2010–2025 NHL Drafts</div></div>
+
+  <!-- Steve Yzerman Era -->
+  <div class="gm-header">
+    <div class="gm-name">Steve Yzerman</div>
+    <div class="gm-years">GM · 2019–Present</div>
+  </div>
+
+  <div class="draft-year">
+    <div class="year-label">2025</div>
+    <div class="picks-grid">
+      <div class="pick"><div class="pick-rd">Rd 1</div><div class="pick-num">#13</div><div class="pick-info"><div class="pick-name"><span class="pos-badge">LW</span>Carter Bear</div><div class="pick-detail">Everett Silvertips (WHL)</div></div></div>
+      <div class="pick"><div class="pick-rd">Rd 2</div><div class="pick-num">#44</div><div class="pick-info"><div class="pick-name"><span class="pos-badge">RW</span>Eddie Genborg</div><div class="pick-detail">Linköping HC (SHL)</div></div></div>
+      <div class="pick"><div class="pick-rd">Rd 3</div><div class="pick-num">#75</div><div class="pick-info"><div class="pick-name"><span class="pos-badge">G</span>Michal Pradel</div><div class="pick-detail">Tri-City Storm (USHL) · via NYR/Utah</div></div></div>
+      <div class="pick"><div class="pick-rd">Rd 4</div><div class="pick-num">#109</div><div class="pick-info"><div class="pick-name"><span class="pos-badge">RW</span>Brent Solomon</div><div class="pick-detail">Sioux Falls Stampede (USHL) · via CBJ</div></div></div>
+      <div class="pick"><div class="pick-rd">Rd 4</div><div class="pick-num">#119</div><div class="pick-info"><div class="pick-name"><span class="pos-badge">LW</span>Michal Svrcek</div><div class="pick-detail">Brynäs IF (SHL) · via TBL</div></div></div>
+    </div>
+  </div>
+
+  <div class="draft-year">
+    <div class="year-label">2024</div>
+    <div class="picks-grid">
+      <div class="pick"><div class="pick-rd">Rd 1</div><div class="pick-num">#15</div><div class="pick-info"><div class="pick-name"><span class="pos-badge">RW</span>Michael Brandsegg-Nygård</div><div class="pick-detail">Mora IK (HockeyAllsvenskan)</div></div></div>
+      <div class="pick"><div class="pick-rd">Rd 2</div><div class="pick-num">#47</div><div class="pick-info"><div class="pick-name"><span class="pos-badge">C</span>Max Plante</div><div class="pick-detail">—</div></div></div>
+      <div class="pick"><div class="pick-rd">Rd 3</div><div class="pick-num">#80</div><div class="pick-info"><div class="pick-name"><span class="pos-badge">C</span>Ondrej Becher</div><div class="pick-detail">—</div></div></div>
+      <div class="pick"><div class="pick-rd">Rd 4</div><div class="pick-num">#126</div><div class="pick-info"><div class="pick-name"><span class="pos-badge">G</span>Landon Miller</div><div class="pick-detail">Via Dallas Stars</div></div></div>
+      <div class="pick"><div class="pick-rd">Rd 5</div><div class="pick-num">#144</div><div class="pick-info"><div class="pick-name"><span class="pos-badge">D</span>John Whipple</div><div class="pick-detail">—</div></div></div>
+      <div class="pick"><div class="pick-rd">Rd 6</div><div class="pick-num">#176</div><div class="pick-info"><div class="pick-name"><span class="pos-badge">LW</span>Charlie Forslund</div><div class="pick-detail">—</div></div></div>
+      <div class="pick"><div class="pick-rd">Rd 7</div><div class="pick-num">#203</div><div class="pick-info"><div class="pick-name"><span class="pos-badge">LW</span>Austin Baker</div><div class="pick-detail">Via NJD / SJS</div></div></div>
+      <div class="pick"><div class="pick-rd">Rd 7</div><div class="pick-num">#208</div><div class="pick-info"><div class="pick-name"><span class="pos-badge">D</span>Fisher Scott</div><div class="pick-detail">—</div></div></div>
+    </div>
+  </div>
+
+  <div class="draft-year">
+    <div class="year-label">2023</div>
+    <div class="picks-grid">
+      <div class="pick"><div class="pick-rd">Rd 1</div><div class="pick-num">#9</div><div class="pick-info"><div class="pick-name"><span class="pos-badge">C</span>Nate Danielson</div><div class="pick-detail">Brandon Wheat Kings (WHL)</div></div></div>
+      <div class="pick"><div class="pick-rd">Rd 1</div><div class="pick-num">#17</div><div class="pick-info"><div class="pick-name"><span class="pos-badge">D</span>Axel Sandin-Pellikka</div><div class="pick-detail">Skellefteå AIK (SHL) · via NYI/VAN</div></div></div>
+      <div class="pick"><div class="pick-rd">Rd 2</div><div class="pick-num">#41</div><div class="pick-info"><div class="pick-name"><span class="pos-badge">G</span>Trey Augustine</div><div class="pick-detail">Michigan State (NCAA)</div></div></div>
+      <div class="pick"><div class="pick-rd">Rd 2</div><div class="pick-num">#42</div><div class="pick-info"><div class="pick-name"><span class="pos-badge">D</span>Andrew Gibson</div><div class="pick-detail">Sault Ste. Marie (OHL) · via STL</div></div></div>
+      <div class="pick"><div class="pick-rd">Rd 2</div><div class="pick-num">#47</div><div class="pick-info"><div class="pick-name"><span class="pos-badge">D</span>Brady Cleveland</div><div class="pick-detail">U.S. NTDP (USHL) · via NSH</div></div></div>
+      <div class="pick"><div class="pick-rd">Rd 3</div><div class="pick-num">#73</div><div class="pick-info"><div class="pick-name"><span class="pos-badge">C</span>Noah Dower-Nilsson</div><div class="pick-detail">—</div></div></div>
+      <div class="pick"><div class="pick-rd">Rd 4</div><div class="pick-num">#117</div><div class="pick-info"><div class="pick-name"><span class="pos-badge">D</span>Larry Keenan</div><div class="pick-detail">—</div></div></div>
+      <div class="pick"><div class="pick-rd">Rd 5</div><div class="pick-num">#137</div><div class="pick-info"><div class="pick-name"><span class="pos-badge">D</span>Jack Phelan</div><div class="pick-detail">—</div></div></div>
+      <div class="pick"><div class="pick-rd">Rd 5</div><div class="pick-num">#147</div><div class="pick-info"><div class="pick-name"><span class="pos-badge">F</span>Kevin Bicker</div><div class="pick-detail">—</div></div></div>
+      <div class="pick"><div class="pick-rd">Rd 6</div><div class="pick-num">#169</div><div class="pick-info"><div class="pick-name"><span class="pos-badge">G</span>Rudy Guimond</div><div class="pick-detail">—</div></div></div>
+      <div class="pick"><div class="pick-rd">Rd 7</div><div class="pick-num">#201</div><div class="pick-info"><div class="pick-name"><span class="pos-badge">F</span>Emmitt Finnie</div><div class="pick-detail">—</div></div></div>
+    </div>
+  </div>
+
+  <div class="draft-year">
+    <div class="year-label">2022</div>
+    <div class="picks-grid">
+      <div class="pick"><div class="pick-rd">Rd 1</div><div class="pick-num">#8</div><div class="pick-info"><div class="pick-name"><span class="pos-badge">C</span>Marco Kasper</div><div class="pick-detail">Rögle BK (SHL)</div></div></div>
+      <div class="pick"><div class="pick-rd">Rd 2</div><div class="pick-num">#40</div><div class="pick-info"><div class="pick-name"><span class="pos-badge">F</span>Dylan James</div><div class="pick-detail">—</div></div></div>
+      <div class="pick"><div class="pick-rd">Rd 2</div><div class="pick-num">#52</div><div class="pick-info"><div class="pick-name"><span class="pos-badge">F</span>Dmitri Buchelnikov</div><div class="pick-detail">—</div></div></div>
+      <div class="pick"><div class="pick-rd">Rd 4</div><div class="pick-num">#105</div><div class="pick-info"><div class="pick-name"><span class="pos-badge">D</span>Anton Johansson</div><div class="pick-detail">—</div></div></div>
+      <div class="pick"><div class="pick-rd">Rd 4</div><div class="pick-num">#113</div><div class="pick-info"><div class="pick-name"><span class="pos-badge">F</span>Amadeus Lombardi</div><div class="pick-detail">—</div></div></div>
+      <div class="pick"><div class="pick-rd">Rd 4</div><div class="pick-num">#129</div><div class="pick-info"><div class="pick-name"><span class="pos-badge">F</span>Maximilian Kilpinen</div><div class="pick-detail">—</div></div></div>
+      <div class="pick"><div class="pick-rd">Rd 5</div><div class="pick-num">#137</div><div class="pick-info"><div class="pick-name"><span class="pos-badge">D</span>Tnias Mathurin</div><div class="pick-detail">—</div></div></div>
+      <div class="pick"><div class="pick-rd">Rd 7</div><div class="pick-num">#201</div><div class="pick-info"><div class="pick-name"><span class="pos-badge">F</span>Owen Mehlenbacher</div><div class="pick-detail">—</div></div></div>
+      <div class="pick"><div class="pick-rd">Rd 7</div><div class="pick-num">#212</div><div class="pick-info"><div class="pick-name"><span class="pos-badge">F</span>Brennan Ali</div><div class="pick-detail">—</div></div></div>
+    </div>
+  </div>
+
+  <div class="draft-year">
+    <div class="year-label">2021</div>
+    <div class="picks-grid">
+      <div class="pick"><div class="pick-rd">Rd 1</div><div class="pick-num">#6</div><div class="pick-info"><div class="pick-name"><span class="pos-badge">D</span>Simon Edvinsson</div><div class="pick-detail">Frölunda HC (SHL)</div></div></div>
+      <div class="pick"><div class="pick-rd">Rd 1</div><div class="pick-num">#15</div><div class="pick-info"><div class="pick-name"><span class="pos-badge">G</span>Sebastian Cossa</div><div class="pick-detail">Edmonton (WHL)</div></div></div>
+      <div class="pick"><div class="pick-rd">Rd 2</div><div class="pick-num">#36</div><div class="pick-info"><div class="pick-name"><span class="pos-badge">D</span>Shai Buium</div><div class="pick-detail">Denver (NCAA)</div></div></div>
+      <div class="pick"><div class="pick-rd">Rd 3</div><div class="pick-num">#70</div><div class="pick-info"><div class="pick-name"><span class="pos-badge">F</span>Carter Mazur</div><div class="pick-detail">Denver (NCAA)</div></div></div>
+      <div class="pick"><div class="pick-rd">Rd 4</div><div class="pick-num">#114</div><div class="pick-info"><div class="pick-name"><span class="pos-badge">F</span>Redmond Savage</div><div class="pick-detail">—</div></div></div>
+      <div class="pick"><div class="pick-rd">Rd 5</div><div class="pick-num">#134</div><div class="pick-info"><div class="pick-name"><span class="pos-badge">F</span>Liam Dower-Nilsson</div><div class="pick-detail">—</div></div></div>
+      <div class="pick"><div class="pick-rd">Rd 5</div><div class="pick-num">#155</div><div class="pick-info"><div class="pick-name"><span class="pos-badge">D</span>Oscar Plandowski</div><div class="pick-detail">—</div></div></div>
+      <div class="pick"><div class="pick-rd">Rd 6</div><div class="pick-num">#166</div><div class="pick-info"><div class="pick-name"><span class="pos-badge">F</span>Pasquale Zito</div><div class="pick-detail">—</div></div></div>
+    </div>
+  </div>
+
+  <div class="draft-year">
+    <div class="year-label">2020</div>
+    <div class="picks-grid">
+      <div class="pick"><div class="pick-rd">Rd 1</div><div class="pick-num">#4</div><div class="pick-info"><div class="pick-name"><span class="pos-badge">F</span>Lucas Raymond</div><div class="pick-detail">Frölunda HC (SHL)</div></div></div>
+      <div class="pick"><div class="pick-rd">Rd 2</div><div class="pick-num">#32</div><div class="pick-info"><div class="pick-name"><span class="pos-badge">D</span>William Wallinder</div><div class="pick-detail">—</div></div></div>
+      <div class="pick"><div class="pick-rd">Rd 2</div><div class="pick-num">#51</div><div class="pick-info"><div class="pick-name"><span class="pos-badge">F</span>Theodor Niederbach</div><div class="pick-detail">Frölunda HC (SHL)</div></div></div>
+      <div class="pick"><div class="pick-rd">Rd 2</div><div class="pick-num">#55</div><div class="pick-info"><div class="pick-name"><span class="pos-badge">F</span>Cross Hanas</div><div class="pick-detail">Portland (WHL)</div></div></div>
+      <div class="pick"><div class="pick-rd">Rd 3</div><div class="pick-num">#63</div><div class="pick-info"><div class="pick-name"><span class="pos-badge">D</span>Donovan Sebrango</div><div class="pick-detail">Kitchener (OHL)</div></div></div>
+      <div class="pick"><div class="pick-rd">Rd 3</div><div class="pick-num">#70</div><div class="pick-info"><div class="pick-name"><span class="pos-badge">D</span>Eemil Viro</div><div class="pick-detail">TPS (Liiga)</div></div></div>
+      <div class="pick"><div class="pick-rd">Rd 4</div><div class="pick-num">#97</div><div class="pick-info"><div class="pick-name"><span class="pos-badge">F</span>Sam Stange</div><div class="pick-detail">—</div></div></div>
+      <div class="pick"><div class="pick-rd">Rd 4</div><div class="pick-num">#107</div><div class="pick-info"><div class="pick-name"><span class="pos-badge">G</span>Jan Bednar</div><div class="pick-detail">Sparta Praha (Czech)</div></div></div>
+      <div class="pick"><div class="pick-rd">Rd 5</div><div class="pick-num">#132</div><div class="pick-info"><div class="pick-name"><span class="pos-badge">D</span>Alex Cotton</div><div class="pick-detail">—</div></div></div>
+      <div class="pick"><div class="pick-rd">Rd 6</div><div class="pick-num">#156</div><div class="pick-info"><div class="pick-name"><span class="pos-badge">D</span>Kyle Aucoin</div><div class="pick-detail">—</div></div></div>
+      <div class="pick"><div class="pick-rd">Rd 7</div><div class="pick-num">#187</div><div class="pick-info"><div class="pick-name"><span class="pos-badge">F</span>Kienan Draper</div><div class="pick-detail">—</div></div></div>
+      <div class="pick"><div class="pick-rd">Rd 7</div><div class="pick-num">#203</div><div class="pick-info"><div class="pick-name"><span class="pos-badge">F</span>Chase Bradley</div><div class="pick-detail">—</div></div></div>
+    </div>
+  </div>
+
+  <div class="draft-year">
+    <div class="year-label">2019</div>
+    <div class="picks-grid">
+      <div class="pick"><div class="pick-rd">Rd 1</div><div class="pick-num">#6</div><div class="pick-info"><div class="pick-name"><span class="pos-badge">D</span>Moritz Seider</div><div class="pick-detail">Adler Mannheim (DEL)</div></div></div>
+      <div class="pick"><div class="pick-rd">Rd 2</div><div class="pick-num">#35</div><div class="pick-info"><div class="pick-name"><span class="pos-badge">D</span>Antti Tuomisto</div><div class="pick-detail">Tappara (Liiga)</div></div></div>
+      <div class="pick"><div class="pick-rd">Rd 2</div><div class="pick-num">#54</div><div class="pick-info"><div class="pick-name"><span class="pos-badge">F</span>Robert Mastrosimone</div><div class="pick-detail">—</div></div></div>
+      <div class="pick"><div class="pick-rd">Rd 2</div><div class="pick-num">#60</div><div class="pick-info"><div class="pick-name"><span class="pos-badge">D</span>Albert Johansson</div><div class="pick-detail">Frölunda HC (SHL)</div></div></div>
+      <div class="pick"><div class="pick-rd">Rd 3</div><div class="pick-num">#66</div><div class="pick-info"><div class="pick-name"><span class="pos-badge">F</span>Albin Grewe</div><div class="pick-detail">Djurgårdens (SHL)</div></div></div>
+      <div class="pick"><div class="pick-rd">Rd 4</div><div class="pick-num">#97</div><div class="pick-info"><div class="pick-name"><span class="pos-badge">F</span>Ethan Phillips</div><div class="pick-detail">—</div></div></div>
+      <div class="pick"><div class="pick-rd">Rd 5</div><div class="pick-num">#128</div><div class="pick-info"><div class="pick-name"><span class="pos-badge">D</span>Cooper Moore</div><div class="pick-detail">—</div></div></div>
+      <div class="pick"><div class="pick-rd">Rd 6</div><div class="pick-num">#159</div><div class="pick-info"><div class="pick-name"><span class="pos-badge">F</span>Elmer Söderblom</div><div class="pick-detail">—</div></div></div>
+    </div>
+  </div>
+</div>
+
+<div class="section-divider"><hr></div>
+
+<!-- Ken Holland Era -->
+<div class="gm-section">
+  <div class="gm-header">
+    <div class="gm-name">Ken Holland</div>
+    <div class="gm-years">GM · 1997–2019</div>
+  </div>
+
+  <div class="draft-year">
+    <div class="year-label">2018</div>
+    <div class="picks-grid">
+      <div class="pick"><div class="pick-rd">Rd 1</div><div class="pick-num">#6</div><div class="pick-info"><div class="pick-name"><span class="pos-badge">RW</span>Filip Zadina</div><div class="pick-detail">Halifax Mooseheads (QMJHL)</div></div></div>
+      <div class="pick"><div class="pick-rd">Rd 1</div><div class="pick-num">#30</div><div class="pick-info"><div class="pick-name"><span class="pos-badge">C</span>Joe Veleno</div><div class="pick-detail">Drummondville (QMJHL) · via VGK</div></div></div>
+      <div class="pick"><div class="pick-rd">Rd 2</div><div class="pick-num">#33</div><div class="pick-info"><div class="pick-name"><span class="pos-badge">RW</span>Jonatan Berggren</div><div class="pick-detail">Skellefteå Jr. (SHL) · via NYR</div></div></div>
+      <div class="pick"><div class="pick-rd">Rd 2</div><div class="pick-num">#36</div><div class="pick-info"><div class="pick-name"><span class="pos-badge">D</span>Jared McIsaac</div><div class="pick-detail">Halifax (QMJHL)</div></div></div>
+      <div class="pick"><div class="pick-rd">Rd 3</div><div class="pick-num">#67</div><div class="pick-info"><div class="pick-name"><span class="pos-badge">D</span>Alec Regula</div><div class="pick-detail">London Knights (OHL)</div></div></div>
+      <div class="pick"><div class="pick-rd">Rd 3</div><div class="pick-num">#81</div><div class="pick-info"><div class="pick-name"><span class="pos-badge">D</span>Seth Barton</div><div class="pick-detail">Trail Smoke Eaters (BCHL)</div></div></div>
+      <div class="pick"><div class="pick-rd">Rd 3</div><div class="pick-num">#84</div><div class="pick-info"><div class="pick-name"><span class="pos-badge">G</span>Jesper Eliasson</div><div class="pick-detail">IF Troja-Ljungby (SHL)</div></div></div>
+      <div class="pick"><div class="pick-rd">Rd 4</div><div class="pick-num">#98</div><div class="pick-info"><div class="pick-name"><span class="pos-badge">RW</span>Ryan O'Reilly</div><div class="pick-detail">—</div></div></div>
+      <div class="pick"><div class="pick-rd">Rd 6</div><div class="pick-num">#160</div><div class="pick-info"><div class="pick-name"><span class="pos-badge">G</span>Victor Brattstrom</div><div class="pick-detail">Skellefteå Jr. (SHL)</div></div></div>
+      <div class="pick"><div class="pick-rd">Rd 7</div><div class="pick-num">#191</div><div class="pick-info"><div class="pick-name"><span class="pos-badge">C</span>Otto Kivenmäki</div><div class="pick-detail">Tappara (Liiga)</div></div></div>
+    </div>
+  </div>
+
+  <div class="draft-year">
+    <div class="year-label">2017</div>
+    <div class="picks-grid">
+      <div class="pick"><div class="pick-rd">Rd 1</div><div class="pick-num">#9</div><div class="pick-info"><div class="pick-name"><span class="pos-badge">C</span>Michael Rasmussen</div><div class="pick-detail">Tri-City Americans (WHL)</div></div></div>
+      <div class="pick"><div class="pick-rd">Rd 2</div><div class="pick-num">#38</div><div class="pick-info"><div class="pick-name"><span class="pos-badge">D</span>Gustav Lindstrom</div><div class="pick-detail">Almtuna (HockeyAllsvenskan)</div></div></div>
+      <div class="pick"><div class="pick-rd">Rd 3</div><div class="pick-num">#71</div><div class="pick-info"><div class="pick-name"><span class="pos-badge">D</span>Kasper Kotkansalo</div><div class="pick-detail">—</div></div></div>
+      <div class="pick"><div class="pick-rd">Rd 3</div><div class="pick-num">#79</div><div class="pick-info"><div class="pick-name"><span class="pos-badge">RW</span>Lane Zablocki</div><div class="pick-detail">—</div></div></div>
+      <div class="pick"><div class="pick-rd">Rd 3</div><div class="pick-num">#83</div><div class="pick-info"><div class="pick-name"><span class="pos-badge">C</span>Zachary Gallant</div><div class="pick-detail">—</div></div></div>
+      <div class="pick"><div class="pick-rd">Rd 3</div><div class="pick-num">#88</div><div class="pick-info"><div class="pick-name"><span class="pos-badge">G</span>Keith Petruzelli</div><div class="pick-detail">—</div></div></div>
+      <div class="pick"><div class="pick-rd">Rd 4</div><div class="pick-num">#100</div><div class="pick-info"><div class="pick-name"><span class="pos-badge">D</span>Malte Setkov</div><div class="pick-detail">—</div></div></div>
+      <div class="pick"><div class="pick-rd">Rd 5</div><div class="pick-num">#131</div><div class="pick-info"><div class="pick-name"><span class="pos-badge">D</span>Cole Fraser</div><div class="pick-detail">Peterborough (OHL)</div></div></div>
+      <div class="pick"><div class="pick-rd">Rd 6</div><div class="pick-num">#162</div><div class="pick-info"><div class="pick-name"><span class="pos-badge">C</span>Jack Adams</div><div class="pick-detail">Fargo (USHL)</div></div></div>
+      <div class="pick"><div class="pick-rd">Rd 6</div><div class="pick-num">#164</div><div class="pick-info"><div class="pick-name"><span class="pos-badge">D</span>Reilly Webb</div><div class="pick-detail">—</div></div></div>
+      <div class="pick"><div class="pick-rd">Rd 7</div><div class="pick-num">#193</div><div class="pick-info"><div class="pick-name"><span class="pos-badge">C</span>Brady Gilmour</div><div class="pick-detail">Sarnia (OHL)</div></div></div>
+    </div>
+  </div>
+
+  <div class="draft-year">
+    <div class="year-label">2016</div>
+    <div class="picks-grid">
+      <div class="pick"><div class="pick-rd">Rd 1</div><div class="pick-num">#20</div><div class="pick-info"><div class="pick-name"><span class="pos-badge">D</span>Dennis Cholowski</div><div class="pick-detail">Chilliwack Chiefs (BCHL) · via NYR</div></div></div>
+      <div class="pick"><div class="pick-rd">Rd 2</div><div class="pick-num">#46</div><div class="pick-info"><div class="pick-name"><span class="pos-badge">LW</span>Givani Smith</div><div class="pick-detail">Guelph Storm (OHL)</div></div></div>
+      <div class="pick"><div class="pick-rd">Rd 2</div><div class="pick-num">#53</div><div class="pick-info"><div class="pick-name"><span class="pos-badge">D</span>Filip Hronek</div><div class="pick-detail">HC Škoda Plzeň (Czech) · comp pick</div></div></div>
+      <div class="pick"><div class="pick-rd">Rd 4</div><div class="pick-num">#107</div><div class="pick-info"><div class="pick-name"><span class="pos-badge">D</span>Alfons Malmstrom</div><div class="pick-detail">Örebro HK Jr. (Sweden)</div></div></div>
+      <div class="pick"><div class="pick-rd">Rd 5</div><div class="pick-num">#137</div><div class="pick-info"><div class="pick-name"><span class="pos-badge">D</span>Jordan Sambrook</div><div class="pick-detail">Erie (OHL)</div></div></div>
+      <div class="pick"><div class="pick-rd">Rd 6</div><div class="pick-num">#167</div><div class="pick-info"><div class="pick-name"><span class="pos-badge">F</span>Ryan Kuffner</div><div class="pick-detail">—</div></div></div>
+      <div class="pick"><div class="pick-rd">Rd 7</div><div class="pick-num">#197</div><div class="pick-info"><div class="pick-name"><span class="pos-badge">F</span>Filip Hållander</div><div class="pick-detail">—</div></div></div>
+    </div>
+  </div>
+
+  <div class="draft-year">
+    <div class="year-label">2015</div>
+    <div class="picks-grid">
+      <div class="pick"><div class="pick-rd">Rd 1</div><div class="pick-num">#19</div><div class="pick-info"><div class="pick-name"><span class="pos-badge">LW</span>Evgeny Svechnikov</div><div class="pick-detail">Cape Breton (QMJHL)</div></div></div>
+      <div class="pick"><div class="pick-rd">Rd 3</div><div class="pick-num">#73</div><div class="pick-info"><div class="pick-name"><span class="pos-badge">D</span>Vili Saarijarvi</div><div class="pick-detail">Green Bay (USHL)</div></div></div>
+      <div class="pick"><div class="pick-rd">Rd 4</div><div class="pick-num">#110</div><div class="pick-info"><div class="pick-name"><span class="pos-badge">G</span>Joren van Pottelberghe</div><div class="pick-detail">Djurgårdens Jr. (SHL)</div></div></div>
+      <div class="pick"><div class="pick-rd">Rd 5</div><div class="pick-num">#140</div><div class="pick-info"><div class="pick-name"><span class="pos-badge">C</span>Chase Pearson</div><div class="pick-detail">Youngstown (USHL)</div></div></div>
+      <div class="pick"><div class="pick-rd">Rd 6</div><div class="pick-num">#170</div><div class="pick-info"><div class="pick-name"><span class="pos-badge">D</span>Patrick Holway</div><div class="pick-detail">Boston Advantage U18</div></div></div>
+      <div class="pick"><div class="pick-rd">Rd 7</div><div class="pick-num">#200</div><div class="pick-info"><div class="pick-name"><span class="pos-badge">LW</span>Adam Marsh</div><div class="pick-detail">—</div></div></div>
+    </div>
+  </div>
+
+  <div class="draft-year">
+    <div class="year-label">2014</div>
+    <div class="picks-grid">
+      <div class="pick"><div class="pick-rd">Rd 1</div><div class="pick-num">#15</div><div class="pick-info"><div class="pick-name"><span class="pos-badge">C</span>Dylan Larkin</div><div class="pick-detail">U.S. NTDP</div></div></div>
+      <div class="pick"><div class="pick-rd">Rd 3</div><div class="pick-num">#76</div><div class="pick-info"><div class="pick-name"><span class="pos-badge">C</span>Dominic Turgeon</div><div class="pick-detail">Prince Albert (WHL)</div></div></div>
+      <div class="pick"><div class="pick-rd">Rd 4</div><div class="pick-num">#136</div><div class="pick-info"><div class="pick-name"><span class="pos-badge">G</span>Chase Perry</div><div class="pick-detail">—</div></div></div>
+      <div class="pick"><div class="pick-rd">Rd 5</div><div class="pick-num">#166</div><div class="pick-info"><div class="pick-name"><span class="pos-badge">C</span>Christoffer Ehn</div><div class="pick-detail">—</div></div></div>
+      <div class="pick"><div class="pick-rd">Rd 6</div><div class="pick-num">#196</div><div class="pick-info"><div class="pick-name"><span class="pos-badge">F</span>Axel Holmstrom</div><div class="pick-detail">Skellefteå Jr. (SHL)</div></div></div>
+      <div class="pick"><div class="pick-rd">Rd 7</div><div class="pick-num">#201</div><div class="pick-info"><div class="pick-name"><span class="pos-badge">C</span>Alexander Kadeykin</div><div class="pick-detail">—</div></div></div>
+    </div>
+  </div>
+
+</div>
+</div><!-- end tab-draft -->
+
+<!-- ══════════ CONTRACTS TAB ══════════ -->
+<div id="tab-contracts" class="tab-panel">
+<div class="section-wrap">
+  <div class="section-eyebrow">Active Roster Contracts</div>
+
+  <!-- CORE / EXTENSIONS -->
+  <div class="contract-category">
+    <div class="contract-cat-header">Core & Extensions</div>
+
+    <div class="contract-year-group">
+      <div class="contract-year-label">Through 2030-31</div>
+      <div class="contract-grid">
+        <div class="contract-card"><div class="contract-player">Dylan Larkin</div><div class="contract-tags"><span class="contract-note">C</span><span class="contract-note cap-hit">$8.7M</span></div></div>
+         <div class="contract-card"><div class="contract-player">Moritz Seider</div><div class="contract-tags"><span class="contract-note">D</span><span class="contract-note cap-hit">$8.55M</span></div></div>
+        <div class="contract-card"><div class="contract-player">Lucas Raymond</div><div class="contract-tags"><span class="contract-note">RW</span><span class="contract-note cap-hit">$8.075M</span></div></div>
+      </div>
+    </div>
+
+    <div class="contract-year-group">
+      <div class="contract-year-label">Through 2028-29</div>
+      <div class="contract-grid">
+        <div class="contract-card"><div class="contract-player">Ben Chiarot</div><div class="contract-tags"><span class="contract-note">D</span><span class="contract-note cap-hit">$3.85M</span></div></div>
+      </div>
+    </div>
+
+    <div class="contract-year-group">
+      <div class="contract-year-label">Through 2027-28</div>
+      <div class="contract-grid">
+        <div class="contract-card"><div class="contract-player">Alex DeBrincat</div><div class="contract-tags"><span class="contract-note">RW</span><span class="contract-note cap-hit">$7.875M</span></div></div>
+        <div class="contract-card"><div class="contract-player">J.T. Compher</div><div class="contract-tags"><span class="contract-note">C</span><span class="contract-note cap-hit">$5.1M</span></div></div>
+        <div class="contract-card"><div class="contract-player">Michael Rasmussen</div><div class="contract-tags"><span class="contract-note">C</span><span class="contract-note cap-hit">$3.2M</span></div></div>
+        <div class="contract-card"><div class="contract-player">Jacob Bernard-Docker</div><div class="contract-tags"><span class="contract-note">D</span><span class="contract-note cap-hit">$1.6M</span></div></div>
+        <div class="contract-card"><div class="contract-player">Emmitt Finnie</div><div class="contract-tags"><span class="contract-note">C</span><span class="contract-note cap-hit">$800K</span></div></div>
+      </div>
+    </div>
+
+    <div class="contract-year-group">
+      <div class="contract-year-label">Through 2026-27</div>
+      <div class="contract-grid">
+        <div class="contract-card"><div class="contract-player">Alexande Debrincat</div><div class="contract-tags"><span class="contract-note">RW</span><span class="contract-note cap-hit">$7.875M</span></div></div>
+        <div class="contract-card"><div class="contract-player">Justin Faulk</div><div class="contract-tags"><span class="contract-note">D</span><span class="contract-note cap-hit">$2.25M</span></div></div>
+        <div class="contract-card"><div class="contract-player">John Gibson</div><div class="contract-tags"><span class="contract-note">G</span><span class="contract-note cap-hit">$6.4M</span></div></div>
+        <div class="contract-card"><div class="contract-player">Andrew Copp</div><div class="contract-tags"><span class="contract-note">C</span><span class="contract-note cap-hit">$5.625M</span></div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ROOKIE CONTRACTS -->
+  <div class="contract-category">
+    <div class="contract-cat-header">Rookie Contracts</div>
+
+    <div class="contract-year-group">
+      <div class="contract-year-label">Through 2028-29</div>
+      <div class="contract-grid">
+        <div class="contract-card"><div class="contract-player">Cayden Lindstrom</div><div class="contract-tags"><span class="contract-note">C</span><span class="contract-note cap-hit">ELC</span></div></div>
+        <div class="contract-card"><div class="contract-player">Axel Sandin-Pellikka</div><div class="contract-tags"><span class="contract-note">D</span><span class="contract-note cap-hit">ELC</span></div></div>
+      </div>
+    </div>
+
+    <div class="contract-year-group">
+      <div class="contract-year-label">Through 2027-28</div>
+      <div class="contract-grid">
+        <div class="contract-card"><div class="contract-player">Marco Kasper</div><div class="contract-tags"><span class="contract-note">C</span><span class="contract-note cap-hit">ELC</span></div></div>
+        <div class="contract-card"><div class="contract-player">Simon Edvinsson</div><div class="contract-tags"><span class="contract-note">D</span><span class="contract-note cap-hit">$925K</span></div></div>
+      </div>
+    </div>
+
+    <div class="contract-year-group">
+      <div class="contract-year-label">Through 2026-27</div>
+      <div class="contract-grid">
+        <div class="contract-card"><div class="contract-player">Nate Danielson</div><div class="contract-tags"><span class="contract-note">C</span><span class="contract-note cap-hit">ELC</span></div></div>
+        <div class="contract-card"><div class="contract-player">Carter Mazur</div><div class="contract-tags"><span class="contract-note">RW</span><span class="contract-note cap-hit">ELC</span></div></div>
+      </div>
+    </div>
+  </div>
+
+</div>
+</div><!-- end tab-contracts -->
+
+<!-- ══════════ DEPTH CHART TAB ══════════ -->
+<div id="tab-depth" class="tab-panel">
+<div class="section-wrap">
+  <div class="section-eyebrow">2024–25 Season Roster</div>
+
+  <!-- FORWARDS -->
+  <div class="depth-group">
+    <div class="depth-group-header">Forwards</div>
+
+    <div class="depth-position">
+      <div class="depth-pos-label">Center</div>
+      <div class="depth-rows">
+        <div class="depth-row starter"><div class="depth-slot s-starter">Starter · C1</div><div class="depth-name">Dylan Larkin</div><div class="depth-tag">C · #71</div></div>
+        <div class="depth-row starter"><div class="depth-slot s-starter">Starter · C2</div><div class="depth-name">J.T. Compher</div><div class="depth-tag">C · #93</div></div>
+        <div class="depth-row starter"><div class="depth-slot s-starter">Starter · C3</div><div class="depth-name">Andrew Copp</div><div class="depth-tag">C · #90</div></div>
+        <div class="depth-row starter"><div class="depth-slot s-starter">Starter · C4</div><div class="depth-name">Marco Kasper</div><div class="depth-tag">C · #90</div></div>
+        <div class="depth-row bubble"><div class="depth-slot s-bubble">Bubble</div><div class="depth-name">Michael Rasmussen</div><div class="depth-tag">C · #27</div></div>
+      </div>
+    </div>
+
+    <div class="depth-position">
+      <div class="depth-pos-label">Left Wing</div>
+      <div class="depth-rows">
+        <div class="depth-row starter"><div class="depth-slot s-starter">Starter · LW1</div><div class="depth-name">Alex DeBrincat</div><div class="depth-tag">LW · #93</div></div>
+        <div class="depth-row starter"><div class="depth-slot s-starter">Starter · LW2</div><div class="depth-name">David Perron</div><div class="depth-tag">LW · #92</div></div>
+        <div class="depth-row reserve"><div class="depth-slot s-reserve">Reserve</div><div class="depth-name">Carter Bear</div><div class="depth-tag">LW · #52</div></div>
+      </div>
+    </div>
+
+    <div class="depth-position">
+      <div class="depth-pos-label">Right Wing</div>
+      <div class="depth-rows">
+        <div class="depth-row starter"><div class="depth-slot s-starter">Starter · RW1</div><div class="depth-name">Lucas Raymond</div><div class="depth-tag">RW · #23</div></div>
+        <div class="depth-row starter"><div class="depth-slot s-starter">Starter · RW2</div><div class="depth-name">Patrick Kane</div><div class="depth-tag">RW · #88</div></div>
+        <div class="depth-row reserve"><div class="depth-slot s-reserve">Reserve</div><div class="depth-name">Michael Brandsegg-Nygård</div><div class="depth-tag">RW · #39</div></div>
+        <div class="depth-row bubble"><div class="depth-slot s-bubble">Bubble</div><div class="depth-name">Mason Appleton</div><div class="depth-tag">RW · #52</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- DEFENSE -->
+  <div class="depth-group">
+    <div class="depth-group-header">Defense</div>
+
+    <div class="depth-position">
+      <div class="depth-pos-label">Defensemen</div>
+      <div class="depth-rows">
+        <div class="depth-row starter"><div class="depth-slot s-starter">Starter · P1</div><div class="depth-name">Moritz Seider</div><div class="depth-tag">D · #53</div></div>
+        <div class="depth-row starter"><div class="depth-slot s-starter">Starter · P2</div><div class="depth-name">Shayne Gostisbehere</div><div class="depth-tag">D · #41</div></div>
+        <div class="depth-row starter"><div class="depth-slot s-starter">Starter · P3</div><div class="depth-name">Simon Edvinsson</div><div class="depth-tag">D · #64</div></div>
+        <div class="depth-row starter"><div class="depth-slot s-starter">Starter · P4</div><div class="depth-name">Ben Chiarot</div><div class="depth-tag">D · #8</div></div>
+        <div class="depth-row starter"><div class="depth-slot s-starter">Starter · P5</div><div class="depth-name">Albert Johansson</div><div class="depth-tag">D · #45</div></div>
+        <div class="depth-row starter"><div class="depth-slot s-starter">Starter · P6</div><div class="depth-name">Jeff Petry</div><div class="depth-tag">D · #46</div></div>
+        <div class="depth-row reserve"><div class="depth-slot s-reserve">Reserve</div><div class="depth-name">Axel Sandin-Pellikka</div><div class="depth-tag">D · #96</div></div>
+        <div class="depth-row bubble"><div class="depth-slot s-bubble">Bubble</div><div class="depth-name">Dennis Cholowski</div><div class="depth-tag">D · #21</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- GOALTENDING -->
+  <div class="depth-group">
+    <div class="depth-group-header">Goaltending</div>
+
+    <div class="depth-position">
+      <div class="depth-pos-label">Goaltenders</div>
+      <div class="depth-rows">
+        <div class="depth-row starter"><div class="depth-slot s-starter">Starter</div><div class="depth-name">John Gibson</div><div class="depth-tag">G · #39</div></div>
+        <div class="depth-row reserve"><div class="depth-slot s-reserve">Backup</div><div class="depth-name">Alex Lyon</div><div class="depth-tag">G · #35</div></div>
+        <div class="depth-row bubble"><div class="depth-slot s-bubble">Prospect</div><div class="depth-name">Trey Augustine</div><div class="depth-tag">G · AHL</div></div>
+      </div>
+    </div>
+  </div>
+
+</div>
+</div><!-- end tab-depth -->
+
+<footer>
+  <div>Detroit <span>Red Wings</span> · Team Hub · Draft History 2010–2025</div>
+</footer>
+
+<script>
+  function switchTab(name) {
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById('tab-' + name).classList.add('active');
+    const order = ['draft','contracts','depth'];
+    document.querySelectorAll('.tab-btn')[order.indexOf(name)].classList.add('active');
+    window.scrollTo({ top: document.querySelector('.tab-nav').offsetTop - 56, behavior: 'smooth' });
+  }
+</script>
+</body>
+</html>
